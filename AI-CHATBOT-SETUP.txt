@@ -1,0 +1,86 @@
+FREE AI CHATBOT - SETUP IN 5 MINUTES  (Bangladesh Travel Guide)
+================================================================
+
+WHAT YOU GET
+  A real AI chatbot that costs NOTHING (free plan, no credit card).
+  It remembers the chat, answers in English / Bangla / Banglish and uses YOUR
+  destination data. It is a basic helper, not a super smart one.
+  If the AI is off, busy or out of free limit, a built-in basic chatbot
+  (keywords, months, interests, budget) answers instead. The chat never stays silent.
+  The key stays on the server (server\.env). The website never sees it.
+
+-----------------------------------------------------------
+STEP 1 - Get a FREE key (Groq, recommended)
+-----------------------------------------------------------
+  1. Open  https://console.groq.com/keys  and sign up (Google login is fine).
+  2. Click "Create API Key". Copy it ONE time (it starts with gsk_).
+  Never paste the key in chats, GitHub or screenshots.
+
+-----------------------------------------------------------
+STEP 2 - Write it in server\.env
+-----------------------------------------------------------
+  Open  server\.env  (copy server\.env.example to .env if you do not have it).
+  Remove any old OPENAI_API_KEY line. Write exactly (no quotes, no brackets, no spaces):
+
+      AI_API_KEY=gsk_your-key-here
+      AI_BASE_URL=https://api.groq.com/openai/v1
+      AI_MODEL=llama-3.3-70b-versatile
+      AI_DAILY_LIMIT=500
+
+  Save with Ctrl + S.
+  (If Groq later renames the model, run step 3: it prints the current model names.)
+
+-----------------------------------------------------------
+STEP 3 - Test the key (30 seconds)
+-----------------------------------------------------------
+  Terminal:
+      cd server
+      npm install          (first time only)
+      npm run check-ai
+  You should see:   OK. The AI answered: Hello! ...
+  If you see PROBLEM, the message tells you what is wrong (wrong key, wrong model
+  name, no internet). It also prints the model names the service offers: copy one
+  into AI_MODEL and run npm run check-ai again.
+
+-----------------------------------------------------------
+STEP 4 - Start everything
+-----------------------------------------------------------
+  Terminal 1 (XAMPP MySQL must be green):   cd server   then   npm start
+      Look for:   AI chatbot: ON  (service: api.groq.com, model: ...)
+  Terminal 2 (click +):                     npm run dev
+  Open the link, click the robot, ask:  "Plan 3 days in Sylhet"  or  "I like hills".
+  A yellow "AI" badge appears when the real AI answers.
+  After EVERY change in .env press Ctrl + C in the server terminal and run npm start again.
+
+-----------------------------------------------------------
+OPTIONAL - a second FREE key as backup (more reliable)
+-----------------------------------------------------------
+  Free plans have limits. A backup key keeps the chat working when the first is busy.
+  Google Gemini key: https://aistudio.google.com/apikey   (free, Google account)
+  Add to server\.env:
+      AI2_API_KEY=your-gemini-key
+      AI2_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+      AI2_MODEL=gemini-2.5-flash
+  (On the Gemini free plan Google may use chats to improve its products, so tell
+   visitors not to type private information.)
+  Order used: main AI -> backup AI -> built-in basic chatbot.
+
+-----------------------------------------------------------
+IF THE CHAT SAYS "Basic mode"
+-----------------------------------------------------------
+  Look at the SERVER terminal:
+   "AI chatbot: OFF"            no key in server\.env, or the server was not restarted
+   "AI service error 401"       the key is wrong or deleted
+   "AI service error 429"       free limit finished for now (wait or add a backup key)
+   "AI service error 404"       wrong AI_MODEL or AI_BASE_URL -> run npm run check-ai
+   "Could not reach the AI server"   no internet on the server computer
+  The website shows "Cannot reach the server" if the server is not running.
+
+-----------------------------------------------------------
+KEEP IT SAFE
+-----------------------------------------------------------
+  - Each visitor: 10 AI questions per minute. Whole website: AI_DAILY_LIMIT per day.
+  - Questions are limited to 300 characters.
+  - Online (Render): add AI_API_KEY, AI_BASE_URL, AI_MODEL (and AI2_...) in Environment.
+    Never put a key in Netlify, in the React code or in .env.production.
+  - Used the old paid OpenAI key before? Delete it at platform.openai.com/api-keys.

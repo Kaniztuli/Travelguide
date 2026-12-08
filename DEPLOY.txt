@@ -1,0 +1,90 @@
+HOW TO PUT THE WEBSITE ONLINE (deploy)  -  Bangladesh Travel Guide
+=====================================================================
+You need 3 online parts (all have a free plan, but plans and limits change,
+so check the website of each service):
+
+  A) DATABASE (MySQL)   e.g. TiDB Cloud (MySQL compatible)  or  Aiven
+  B) SERVER (Express)   e.g. Render  (Web Service)
+  C) WEBSITE (React)    e.g. Netlify or Vercel
+
+Order:  A (database) -> B (server) -> C (website) -> tell B the website address.
+
+---------------------------------------------------------------------
+STEP 0 - Put the project on GitHub (needed for Render)
+---------------------------------------------------------------------
+  1. Create a free GitHub account and a new empty repository.
+  2. In VS Code: Source Control icon -> Initialize Repository -> commit -> Publish to GitHub.
+  3. Check that the files  server/.env  and  .env.production  are NOT uploaded.
+     (They are private. The .gitignore file already protects them.)
+
+---------------------------------------------------------------------
+STEP A - Online MySQL database
+---------------------------------------------------------------------
+  1. Create a free account on TiDB Cloud (or Aiven) and create a free MySQL database/cluster.
+  2. Open "Connect" and copy: host, port, user, password.
+  3. On YOUR COMPUTER open  server\.env  and change:
+        DB_HOST=<host from the website>
+        DB_PORT=<port, usually 4000 for TiDB, or the one shown>
+        DB_USER=<user>
+        DB_PASSWORD=<password>
+        DB_NAME=bd_travel_guide
+        DB_SSL=true
+        ADMIN_PASSWORD=<your strong admin password>
+        JWT_SECRET=<a long random text, 32+ characters>
+  4. In the terminal:   cd server   then   npm run setup
+     It creates the tables, the 10 destinations and the admin account ONLINE.
+  (To go back to XAMPP later, set DB_SSL=false and the old localhost values.)
+
+---------------------------------------------------------------------
+STEP B - Online server (Render)
+---------------------------------------------------------------------
+  1. render.com -> New -> Web Service -> connect your GitHub repository.
+  2. Settings:
+        Root Directory : server
+        Build Command  : npm install
+        Start Command  : npm start
+  3. Environment variables (same values as server\.env):
+        DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SSL=true,
+        ADMIN_USERNAME, ADMIN_PASSWORD, JWT_SECRET
+     For the AI chatbot also add: AI_API_KEY, AI_BASE_URL, AI_MODEL, AI_DAILY_LIMIT=500 (optional backup: AI2_API_KEY, AI2_BASE_URL, AI2_MODEL)
+     For the contact email also add: RESEND_API_KEY, CONTACT_TO_EMAIL, MAIL_FROM, MAIL_DAILY_LIMIT (see EMAIL-SETUP.txt)
+     (see AI-CHATBOT-SETUP.txt). Never put the key in Netlify or in the React code.
+     (Do NOT set PORT. Render sets it.)
+  4. Deploy. You get an address like  https://your-server-name.onrender.com
+     Test:  https://your-server-name.onrender.com/api/health   -> "database":"connected"
+
+  Note: on a free plan the server may "sleep" when nobody visits.
+  The first visit can take about a minute. The website still shows its local
+  backup data meanwhile.
+
+---------------------------------------------------------------------
+STEP C - Online website (Netlify)
+---------------------------------------------------------------------
+  1. In the project folder (not server) create a file named  .env.production
+     with ONE line (use your Render address, keep /api at the end):
+        VITE_API_URL=https://your-server-name.onrender.com/api
+  2. Terminal (project folder):   npm install   then   npm run build
+     A folder named  dist  appears.
+  3. Go to  app.netlify.com/drop  and drag the  dist  folder there.
+  4. You get a link like  https://something.netlify.app  - this is your live website.
+
+---------------------------------------------------------------------
+STEP D - Allow the website to talk to the server (IMPORTANT)
+---------------------------------------------------------------------
+  In Render -> your server -> Environment, add:
+        FRONTEND_URL=https://something.netlify.app
+  (your Netlify link, no slash at the end), then Save / Redeploy.
+  Without this, the browser blocks the requests and the site only shows local data.
+
+---------------------------------------------------------------------
+CHECK
+---------------------------------------------------------------------
+  - Open your Netlify link on a phone. Destinations load (first time may be slow).
+  - The chatbot answers, the contact form works, and the Admin page (#/admin) logs in.
+
+COMMON PROBLEMS
+  - Website shows data but admin/contact fails -> FRONTEND_URL is wrong or missing in Render.
+  - Server log says  MySQL: NOT connected  -> check the DB_ values and DB_SSL=true.
+  - Changed the code later? Push to GitHub (Render redeploys) and run
+    npm run build again, then drag the new dist folder to Netlify.
+  - Never share  .env  files or passwords.

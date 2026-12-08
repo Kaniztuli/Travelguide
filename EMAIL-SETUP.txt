@@ -1,0 +1,83 @@
+EMAIL TO THE OWNER - SETUP IN 5 MINUTES  (Bangladesh Travel Guide)
+===================================================================
+
+WHAT YOU GET
+  When a visitor sends a message with the Contact form, the message is
+  1) saved in MySQL (you can read it in Admin -> Messages), and
+  2) sent to YOUR real email inbox (for example your Gmail).
+  The email shows the visitor's name, email, message and time.
+  Press "Reply" in your email program and the answer goes to the visitor.
+  It is free (Resend free plan: 3,000 emails a month, 100 a day, no credit card).
+  If email is switched off or fails, the form still works: the message is saved.
+
+HOW IT WORKS
+  The server sends the email through the Resend web service (HTTPS).
+  It needs no extra npm package and it also works on free online hosting
+  (Render blocks normal email ports on its free plan, but this method is fine).
+
+-----------------------------------------------------------
+STEP 1 - Create a free Resend account
+-----------------------------------------------------------
+  1. Open  https://resend.com  and sign up with kanizfatematuli15@gmail.com
+     (the address that should RECEIVE the messages). Confirm the email Resend sends you.
+  2. Open  API Keys  ->  Create API Key  ->  permission "Sending access"  ->  Add.
+  3. Copy the key ONE time. It starts with  re_
+     Never paste it in chats, GitHub or screenshots.
+
+-----------------------------------------------------------
+STEP 2 - Write the settings in server\.env
+-----------------------------------------------------------
+  Open  server\.env  and add (no quotes, no brackets, no spaces around the =):
+
+      RESEND_API_KEY=re_your_key_here
+      CONTACT_TO_EMAIL=kanizfatematuli15@gmail.com
+      MAIL_FROM=Bangladesh Travel Guide <onboarding@resend.dev>
+      MAIL_DAILY_LIMIT=50
+
+  IMPORTANT: CONTACT_TO_EMAIL must be the SAME email address you used to sign
+  up at Resend. The free test sender (onboarding@resend.dev) can send only to
+  your own address. Save the file (Ctrl + S).
+
+-----------------------------------------------------------
+STEP 3 - Test it (30 seconds)
+-----------------------------------------------------------
+  Terminal:
+      cd server
+      npm run check-mail
+  You should see:  OK. The email was sent.
+  Open your inbox. If it is not there, look in the Spam folder.
+  If you see PROBLEM, the text tells you what is wrong (see the list below).
+
+-----------------------------------------------------------
+STEP 4 - Start the server and try the website
+-----------------------------------------------------------
+      cd server
+      npm start
+  Look for:   Email notifications: ON  (new contact messages go to yo***@gmail.com)
+  Open the website, go to Contact, send a message.
+  After a few seconds the email arrives in your inbox.
+  After EVERY change in .env press Ctrl + C in the server terminal and run npm start again.
+
+-----------------------------------------------------------
+PROBLEMS
+-----------------------------------------------------------
+  "Email notifications: OFF"   RESEND_API_KEY or CONTACT_TO_EMAIL is empty, or the server was not restarted
+  "Email service error 401"    the key is wrong or deleted -> create a new key
+  "Email service error 403"    CONTACT_TO_EMAIL is not the email you used to sign up at Resend
+  "Email service error 422"    CONTACT_TO_EMAIL or MAIL_FROM is not a valid address
+  "Email service error 429"    too many emails (free limit) -> try later
+  "Could not reach the email service"   no internet on the server computer
+  Message is in Admin -> Messages but no email:  look at the SERVER terminal for "Contact email problem"
+
+-----------------------------------------------------------
+GOOD TO KNOW
+-----------------------------------------------------------
+  - Spam protection: one visitor can send 5 messages in 10 minutes. The whole
+    website sends at most MAIL_DAILY_LIMIT emails a day (default 50).
+  - You can send the owner email only to YOUR address with the free test sender.
+    An automatic reply to the visitor, or sending to another person, needs a
+    domain verified in Resend (a domain costs money). Until then, use Reply.
+  - Want the messages in another inbox? Sign up at Resend with that address, or
+    set a forward rule in Gmail.
+  - Online (Render): add RESEND_API_KEY, CONTACT_TO_EMAIL, MAIL_FROM and
+    MAIL_DAILY_LIMIT in Environment. Never put the key in Netlify or in the React code.
