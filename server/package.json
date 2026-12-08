@@ -1,0 +1,21 @@
+{
+  "name": "bangladesh-travel-guide-server",
+  "version": "4.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Express + MySQL API for the Bangladesh Travel Guide (Update 3)",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "setup": "node scripts/setup.js",
+    "reset": "node scripts/setup.js --reset",
+    "check-ai": "node scripts/check-ai.js",
+    "check-mail": "node scripts/check-mail.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.0"
+  }
+}
